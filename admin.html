@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex,nofollow" />
+<title>Ask Keshava — Feature Flags</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Courier New',monospace;background:#0a0a0a;color:#e5e7eb;min-height:100vh;padding:16px;max-width:640px;margin:0 auto}
+h1{font-size:18px;color:#fbbf24;font-family:Georgia,serif;margin-bottom:6px}
+.sub{font-size:12px;color:#6b7280;margin-bottom:16px;line-height:1.5}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.key-input{background:#1a1a1a;border:1px solid rgba(249,115,22,0.3);border-radius:8px;padding:8px 12px;color:#fff;font-size:13px;font-family:inherit;width:220px;outline:none}
+.btn{background:linear-gradient(135deg,#f97316,#ea580c);border:none;border-radius:8px;padding:8px 16px;color:#fff;font-size:13px;cursor:pointer;font-family:inherit}
+#err-box{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:12px;color:#f87171;font-size:13px;margin-bottom:12px;display:none}
+#ok-box{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:8px;padding:12px;color:#34d399;font-size:13px;margin-bottom:12px;display:none}
+.flag{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#111;border:1px solid #222;border-radius:10px;padding:14px;margin-bottom:8px}
+.flag .name{font-size:14px;color:#e5e7eb}
+.flag .id{font-size:11px;color:#6b7280;margin-top:3px}
+.flag .state{font-size:11px;margin-top:3px}
+.flag .state.on{color:#34d399}.flag .state.off{color:#9ca3af}
+.sw{position:relative;width:52px;height:30px;flex-shrink:0}
+.sw input{opacity:0;width:100%;height:100%;position:absolute;inset:0;margin:0;cursor:pointer;z-index:2}
+.sw .track{position:absolute;inset:0;background:#374151;border-radius:15px;transition:background .15s}
+.sw .track::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked ~ .track{background:#f97316}
+.sw input:checked ~ .track::after{transform:translateX(22px)}
+.sw input:disabled{cursor:wait}
+.note{font-size:11px;color:#6b7280;margin-top:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<h1>🚩 Feature Flags</h1>
+<p class="sub">Switch a feature on and it goes live for <b>all users</b> within about a minute. Switch it off to hide it again. Nothing needs to be redeployed.</p>
+<div class="controls">
+  <input class="key-input" id="akey" type="password" placeholder="Admin key" autocomplete="off" />
+  <button class="btn" id="load-btn">Load</button>
+</div>
+<div id="err-box"></div>
+<div id="ok-box"></div>
+<div id="flags"></div>
+<p class="note">Users see a change the next time they open the app or come back to it, usually within seconds. Every change is recorded in the log viewer under <i>feature-flags</i>.</p>
+
+<script>
+var W='https://ask-krishna-api.oletyashrith.workers.dev/';
+var keyEl=document.getElementById('akey');
+function key(){return keyEl.value.trim();}
+function show(id,m){var e=document.getElementById(id);e.textContent=m||'';e.style.display=m?'block':'none';}
+function err(m){show('err-box',m);if(m)show('ok-box','');}
+function ok(m){show('ok-box',m);if(m)show('err-box','');}
+
+function api(method,payload){
+  var opts={method:method,headers:{'X-Admin-Key':key()}};
+  if(payload){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(payload);}
+  return fetch(W+'admin/flags',opts).then(function(r){
+    if(r.status===401)throw new Error('Invalid admin key.');
+    if(r.status===429)throw new Error('Too many attempts. Wait 60 seconds.');
+    if(!r.ok)return r.json().catch(function(){return {};}).then(function(j){throw new Error(j.error||('Server error '+r.status));});
+    return r.json();
+  });
+}
+
+function render(data){
+  var box=document.getElementById('flags');
+  box.textContent='';
+  Object.keys(data.labels).forEach(function(id){
+    var on=data.flags[id]===true;
+    var row=document.createElement('div');row.className='flag';
+    var left=document.createElement('div');
+    var n=document.createElement('div');n.className='name';n.textContent=data.labels[id];
+    var i=document.createElement('div');i.className='id';i.textContent=id;
+    var s=document.createElement('div');s.className='state '+(on?'on':'off');s.textContent=on?'ON for everyone':'OFF';
+    left.appendChild(n);left.appendChild(i);left.appendChild(s);
+    var sw=document.createElement('label');sw.className='sw';
+    var cb=document.createElement('input');cb.type='checkbox';cb.checked=on;
+    var tr=document.createElement('span');tr.className='track';
+    sw.appendChild(cb);sw.appendChild(tr);
+    cb.addEventListener('change',function(){
+      var want=cb.checked;
+      if(want&&!confirm('Turn ON "'+data.labels[id]+'" for ALL users?')){cb.checked=false;return;}
+      cb.disabled=true;
+      var p={};p[id]=want;
+      api('POST',{flags:p}).then(function(res){
+        render(res);
+        ok('"'+data.labels[id]+'" is now '+(want?'ON':'OFF')+' for all users.');
+      }).catch(function(e){
+        cb.checked=!want;cb.disabled=false;err(e.message);
+      });
+    });
+    row.appendChild(left);row.appendChild(sw);
+    box.appendChild(row);
+  });
+}
+
+function load(){
+  err('');ok('');
+  if(!key()){err('Enter the admin key first.');return;}
+  api('GET').then(render).catch(function(e){document.getElementById('flags').textContent='';err(e.message);});
+}
+document.getElementById('load-btn').addEventListener('click',load);
+keyEl.addEventListener('keydown',function(e){if(e.key==='Enter')load();});
+</script>
+</body>
+</html>
