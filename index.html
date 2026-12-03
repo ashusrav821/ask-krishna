@@ -394,6 +394,48 @@
     #update-banner-sub{font-size:11px;opacity:0.85;margin-top:2px}
     #update-now-btn{background:white;color:#ea580c;border:none;border-radius:20px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}
     #update-dismiss{background:none;border:none;color:rgba(255,255,255,0.7);font-size:20px;cursor:pointer;padding:2px 4px;flex-shrink:0}
+    /* ── Feature-flagged extras (verse card, mood check-in, continue, follow-up chips) ── */
+    #extras{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+    .ex-card{width:100%;padding:12px 14px;border-radius:14px;cursor:pointer;font-family:inherit;text-align:left;display:flex;align-items:center;gap:12px;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .15s;background:rgba(249,115,22,0.07);border:1px solid rgba(249,115,22,0.25);color:#fdba74}
+    .ex-card:active{transform:scale(0.98);background:rgba(249,115,22,0.16)}
+    .ex-card .ex-ico{font-size:20px;flex-shrink:0}
+    .ex-card .ex-txt{flex:1;min-width:0}
+    .ex-card .ex-title{font-size:13px;font-weight:bold;color:#fbbf24}
+    .ex-card .ex-sub{font-size:11.5px;color:rgba(253,186,116,0.7);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ex-card .ex-go{font-size:12px;color:#fbbf24;flex-shrink:0;font-weight:600}
+    #mood-box{padding:12px 14px;border-radius:14px;background:rgba(249,115,22,0.05);border:1px solid rgba(249,115,22,0.18)}
+    #mood-title{font-size:12.5px;color:#fbbf24;font-weight:bold;margin-bottom:9px}
+    #mood-row{display:flex;flex-wrap:wrap;gap:7px}
+    .mood-chip{padding:7px 12px;border-radius:18px;border:1px solid rgba(249,115,22,0.28);background:rgba(249,115,22,0.08);color:#fff;font-size:12.5px;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .mood-chip:active{background:rgba(249,115,22,0.25);transform:scale(0.96)}
+    .fu-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+    .fu-chip{padding:6px 11px;border-radius:16px;border:1px solid rgba(251,191,36,0.3);background:rgba(251,191,36,0.07);color:#fde68a;font-size:12px;font-family:inherit;cursor:pointer;text-align:left;line-height:1.35;-webkit-tap-highlight-color:transparent}
+    .fu-chip:active{background:rgba(251,191,36,0.2);transform:scale(0.97)}
+    #votd-modal .modal-box{max-width:380px}
+    #votd-img{width:100%;border-radius:12px;display:block;border:1px solid rgba(249,115,22,0.25)}
+    #votd-ask{margin-top:10px;width:100%;background:none;border:none;color:rgba(249,115,22,0.8);font-size:13px;font-family:inherit;text-decoration:underline;cursor:pointer;padding:6px}
+    body.light .ex-card,body.light #mood-box{background:rgba(249,115,22,0.07)!important}
+    body.light .ex-card .ex-title,body.light #mood-title{color:#b45309!important}
+    body.light .ex-card .ex-sub{color:rgba(146,64,14,0.75)!important}
+    body.light .ex-card .ex-go{color:#b45309!important}
+    body.light .mood-chip{color:#431407!important;background:rgba(249,115,22,0.08)!important}
+    body.light .fu-chip{color:#92400e!important;background:rgba(251,191,36,0.15)!important;border-color:rgba(217,119,6,0.35)!important}
+    /* ── What's new announcements ── */
+    #news-modal .modal-box{max-width:360px;text-align:left}
+    .news-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .news-badge{display:inline-block;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;font-size:10px;font-weight:bold;letter-spacing:.08em;padding:3px 9px;border-radius:10px;font-family:system-ui,sans-serif}
+    .news-count{font-size:11px;color:rgba(253,186,116,0.55)}
+    .news-title{font-size:17.5px;color:#fbbf24;margin:10px 0 4px;line-height:1.3}
+    .news-shot{margin:8px 0 6px;border-radius:12px;background:rgba(249,115,22,0.05);border:1px solid rgba(249,115,22,0.15);padding:6px}
+    .news-shot svg{display:block;width:100%;height:auto}
+    .news-where{font-size:12px;color:#fdba74;margin:4px 0 8px}
+    .news-where b{color:#fbbf24}
+    .news-body{font-size:13.5px;line-height:1.65;color:#d1d5db;margin:0 0 4px!important}
+    body.light .news-title{color:#b45309!important}
+    body.light .news-body{color:#44200a!important}
+    body.light .news-where{color:#92400e!important}
+    body.light .news-where b{color:#b45309!important}
+    body.light .news-count{color:rgba(146,64,14,0.6)!important}
       /* Header on narrow phones: every item stays, but the account button becomes an
        avatar and the subtitle wraps, so the title is never clipped. This block is
        deliberately LAST in the stylesheet and uses #header-prefixed selectors: an
@@ -1286,7 +1328,7 @@ function sendMessage(){
   rlTimestamps=rlTimestamps.filter(function(t){return now-t<RL_WIN});
   if(rlTimestamps.length>=RL_MAX){addMsg('assistant','Please wait a moment before sending another message. Krishna reflects deeply on each question \uD83D\uDE4F');return;}
   rlTimestamps.push(now);
-  if(!navigator.onLine){addMsg('assistant','Dear seeker, I need internet to share Krishna\'s wisdom. Please check your connection.');return}if(hasBadWords(text)){inputEl.value='';inputEl.style.height='auto';updateSend();addMsg('assistant','Dear seeker, Ask Keshava is a space of peace and compassion. Please share your thoughts respectfully. As Krishna teaches in Chapter 16, our words reflect the nature we cultivate within. What is truly weighing on your heart?');return}loading=true;inputEl.value='';inputEl.style.height='auto';updateSend();suggestEl.style.display='none';var wb=document.getElementById('wisdom-wrap');if(wb)wb.style.display='none';addMsg('user',text);track('question',{lang:curLang});showTyping();var recentMsgs=msgs.length>8?[msgs[0]].concat(msgs.slice(-7)):msgs;var apiMsgs=recentMsgs.map(function(m){return{role:m.role,content:m.content}});var ctrl=new AbortController();activeCtrl=ctrl;var tout=setTimeout(function(){ctrl.abort()},30000);var useStream=!!(ttsEnabled&&window.ReadableStream&&window.TextDecoder);_voiceT0=ttsEnabled?Date.now():0;fetch(W+'chat',{method:'POST',headers:getAuthHeaders(),body:JSON.stringify({max_tokens:800,lang:curLang,usedVerses:getUsedVerses(),messages:apiMsgs,voiceMode:ttsEnabled,stream:useStream}),signal:ctrl.signal}).then(captureTokenHeader).then(function(r){if(useStream&&r.ok&&/event-stream/.test(r.headers.get('content-type')||''))return readVoiceStream(r);return r.json()}).then(function(data){clearTimeout(tout);hideTyping();var reply='I am here. Please ask again.';if(data.content){for(var i=0;i<data.content.length;i++){if(data.content[i].type==='text'){reply=data.content[i].text;break}}}if(data._streamed)_skipAutoSpeak=true;addMsg('assistant',reply)}).catch(function(err){clearTimeout(tout);hideTyping();vqStop();_voiceT0=0;appLog('error','sendMessage','Fetch failed',{name:err.name,message:err.message,text:text.slice(0,100)});if(err.name==='AbortError'&&!activeCtrl){return;}
+  if(!navigator.onLine){addMsg('assistant','Dear seeker, I need internet to share Krishna\'s wisdom. Please check your connection.');return}if(hasBadWords(text)){inputEl.value='';inputEl.style.height='auto';updateSend();addMsg('assistant','Dear seeker, Ask Keshava is a space of peace and compassion. Please share your thoughts respectfully. As Krishna teaches in Chapter 16, our words reflect the nature we cultivate within. What is truly weighing on your heart?');return}loading=true;inputEl.value='';inputEl.style.height='auto';updateSend();suggestEl.style.display='none';var wb=document.getElementById('wisdom-wrap');if(wb)wb.style.display='none';addMsg('user',text);track('question',{lang:curLang});showTyping();var recentMsgs=msgs.length>8?[msgs[0]].concat(msgs.slice(-7)):msgs;var apiMsgs=recentMsgs.map(function(m){return{role:m.role,content:m.content}});var ctrl=new AbortController();activeCtrl=ctrl;var tout=setTimeout(function(){ctrl.abort()},30000);var useStream=!!(ttsEnabled&&window.ReadableStream&&window.TextDecoder);_voiceT0=ttsEnabled?Date.now():0;fetch(W+'chat',{method:'POST',headers:getAuthHeaders(),body:JSON.stringify({max_tokens:800,lang:curLang,usedVerses:getUsedVerses(),messages:apiMsgs,voiceMode:ttsEnabled,stream:useStream}),signal:ctrl.signal}).then(captureTokenHeader).then(function(r){if(useStream&&r.ok&&/event-stream/.test(r.headers.get('content-type')||''))return readVoiceStream(r);return r.json()}).then(function(data){clearTimeout(tout);hideTyping();var reply='I am here. Please ask again.';if(data.content){for(var i=0;i<data.content.length;i++){if(data.content[i].type==='text'){reply=data.content[i].text;_realReply=true;break}}}if(data._streamed)_skipAutoSpeak=true;addMsg('assistant',reply)}).catch(function(err){clearTimeout(tout);hideTyping();vqStop();_voiceT0=0;appLog('error','sendMessage','Fetch failed',{name:err.name,message:err.message,text:text.slice(0,100)});if(err.name==='AbortError'&&!activeCtrl){return;}
 var errTxt=err.name==='AbortError'?'Response timed out after 30 seconds.':navigator.onLine?'Something went wrong reaching Krishna.':'No internet connection.';addRetryMsg(errTxt,text);}).finally(function(){loading=false;activeCtrl=null;updateSend()})}
 // Debounced textarea input
 var inputDebounce=null;
@@ -2082,7 +2124,7 @@ function askTodaysWisdom(){
       appLog('error','wisdom','Empty reply from API',{data:JSON.stringify(data).slice(0,200)});
       reply='Today\'s wisdom could not be loaded. Please try again.';
     }else{
-      appLog('info','wisdom','Reply received successfully',{length:reply.length});
+      appLog('info','wisdom','Reply received successfully',{length:reply.length});_realReply=true;
     }
     addMsg('assistant',renderWisdomJson(reply));
   })
@@ -3961,6 +4003,608 @@ function submitFeedback(){
     appLog('error','feedback','Submit failed',{message:err&&err.message});
   });
 }
+
+// ══ Feature flags + flagged features ═══════════════════════════════════════
+// Every feature below stays hidden until it is switched on in admin.html, which
+// turns it on for all users. Flags are read from GET /flags; the last answer is
+// remembered so the screen does not flicker on the next visit. If anything goes
+// wrong, the flags stay off and the app looks exactly as it did before.
+var FLAG_NAMES=['share_card','followup_chips','continue_chat','mood_checkin'];
+var FLAGS_KEY='ak_flags';
+var LASTV_KEY='ak_last_visit';
+var VOTD_KEY='ak_votd';
+var FLAGS={};
+var _realReply=false;          // set just before a genuine model reply is added
+(function(){
+  try{
+    var c=JSON.parse(localStorage.getItem(FLAGS_KEY)||'null');
+    if(c&&typeof c==='object')FLAG_NAMES.forEach(function(k){FLAGS[k]=c[k]===true;});
+  }catch(e){}
+})();
+function T(map){return map[curLang]||map.en;}
+function sendText(text){
+  if(loading)return false;
+  inputEl.value=text;updateSend();sendMessage();
+  return true;
+}
+function setFlags(f){
+  var next={};FLAG_NAMES.forEach(function(k){next[k]=f[k]===true;});
+  var changed=JSON.stringify(next)!==JSON.stringify(FLAGS);
+  FLAGS=next;
+  try{localStorage.setItem(FLAGS_KEY,JSON.stringify(next));}catch(e){}
+  if(changed)renderExtras();
+  if(typeof onFlagsApplied==='function')onFlagsApplied();
+}
+var _flagsAt=0;
+function loadFlags(force){
+  var now=Date.now();
+  if(!force&&now-_flagsAt<30000)return;
+  _flagsAt=now;
+  fetch(W+'flags',{cache:'no-store'})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(d){if(d&&d.flags&&typeof d.flags==='object')setFlags(d.flags);})
+    .catch(function(){});
+}
+
+// ── Texts in the four app languages ─────────────────────────────────────────
+var X_TXT={
+  moodTitle:{en:'How are you feeling right now?',hi:'अभी आप कैसा महसूस कर रहे हैं?',te:'ఇప్పుడు మీకు ఎలా అనిపిస్తోంది?',ta:'இப்போது எப்படி உணர்கிறீர்கள்?'},
+  contTitle:{en:'Continue where you left off',hi:'जहाँ छोड़ा था वहीं से जारी रखें',te:'ఎక్కడ ఆపారో అక్కడి నుండి కొనసాగించండి',ta:'நிறுத்திய இடத்திலிருந்து தொடருங்கள்'},
+  votdTitle:{en:'Verse of the Day',hi:'आज का श्लोक',te:'ఈ రోజు శ్లోకం',ta:'இன்றைய ஸ்லோகம்'},
+  open:{en:'Open',hi:'खोलें',te:'తెరవండి',ta:'திற'},
+  today:{en:'today',hi:'आज',te:'ఈ రోజు',ta:'இன்று'},
+  yesterday:{en:'yesterday',hi:'कल',te:'నిన్న',ta:'நேற்று'},
+  daysAgo:{en:' days ago',hi:' दिन पहले',te:' రోజుల క్రితం',ta:' நாட்களுக்கு முன்பு'}
+};
+var MOODS=[
+  {k:'anxious',e:'😰',l:{en:'Anxious',hi:'चिंतित',te:'ఆందోళన',ta:'கவலை'}},
+  {k:'sad',e:'😔',l:{en:'Sad',hi:'उदास',te:'బాధ',ta:'சோகம்'}},
+  {k:'angry',e:'😠',l:{en:'Angry',hi:'गुस्सा',te:'కోపం',ta:'கோபம்'}},
+  {k:'confused',e:'😕',l:{en:'Confused',hi:'उलझन',te:'అయోమయం',ta:'குழப்பம்'}},
+  {k:'tired and burnt out',e:'😴',l:{en:'Tired',hi:'थका हुआ',te:'అలసట',ta:'சோர்வு'}},
+  {k:'grateful',e:'🙏',l:{en:'Grateful',hi:'आभारी',te:'కృతజ్ఞత',ta:'நன்றி'}}
+];
+var FU_CHIPS={
+  en:['Explain this more simply','Give me a real-life example','How do I practise this today?'],
+  hi:['इसे और सरल शब्दों में समझाइए','कोई वास्तविक उदाहरण दीजिए','आज मैं इसका अभ्यास कैसे करूँ?'],
+  te:['దీన్ని ఇంకా సులభంగా వివరించండి','ఒక నిజ జీవిత ఉదాహరణ ఇవ్వండి','ఈ రోజు దీన్ని ఎలా ఆచరించాలి?'],
+  ta:['இதை இன்னும் எளிமையாக விளக்குங்கள்','ஒரு நிஜ வாழ்க்கை உதாரணம் தாருங்கள்','இதை இன்று எப்படி கடைப்பிடிப்பது?']
+};
+
+// ── Welcome-screen blocks: continue / verse of the day / mood ───────────────
+function renderExtras(){
+  var wrap=document.getElementById('wisdom-wrap');
+  if(!wrap)return;
+  var old=document.getElementById('extras');
+  if(old)old.remove();
+  var ex=document.createElement('div');ex.id='extras';
+  var any=false;
+  if(FLAGS.continue_chat){var c=buildContinueCard();if(c){ex.appendChild(c);any=true;}}
+  if(FLAGS.share_card){
+    var slot=document.createElement('div');slot.id='votd-slot';ex.appendChild(slot);any=true;
+    loadVotd(slot);
+  }
+  if(FLAGS.mood_checkin){ex.appendChild(buildMood());any=true;}
+  if(any){
+    wrap.appendChild(ex);
+    // The app scrolls to the welcome bubble on load, which would leave these blocks
+    // above the fold. On a fresh visit, bring them into view unless the person has
+    // already started scrolling or chatting.
+    if(!_touchedScroll&&!msgs.some(function(m){return m.role==='user';})){
+      setTimeout(function(){if(!_touchedScroll)messagesEl.scrollTop=0;},150);
+    }
+  }
+}
+var _touchedScroll=false;
+['touchstart','wheel','keydown','mousedown'].forEach(function(ev){
+  messagesEl.addEventListener(ev,function(){_touchedScroll=true;},{passive:true,once:true});
+});
+
+function buildMood(){
+  var box=document.createElement('div');box.id='mood-box';
+  var t=document.createElement('div');t.id='mood-title';t.textContent=T(X_TXT.moodTitle);
+  var row=document.createElement('div');row.id='mood-row';
+  MOODS.forEach(function(m){
+    var b=document.createElement('button');b.className='mood-chip';b.type='button';
+    b.textContent=m.e+' '+T(m.l);
+    b.onclick=function(){
+      track('mood_pick');
+      sendText('I am feeling '+m.k+' right now. Please share the one Gita verse that speaks most directly to this feeling, what it means for me today, and one small thing I can do in the next ten minutes.');
+    };
+    row.appendChild(b);
+  });
+  box.appendChild(t);box.appendChild(row);
+  return box;
+}
+
+function extractRef(text){
+  var re=/\b(\d{1,2})\.(\d{1,3})\b/g,m;
+  while((m=re.exec(String(text||'')))){
+    var ch=parseInt(m[1],10),v=parseInt(m[2],10);
+    if(ch>=1&&ch<=18&&v>=1&&v<=78)return ch+'.'+v;
+  }
+  return null;
+}
+function recordLastVisit(content){
+  try{
+    var ref=extractRef(content);
+    if(!ref)return;
+    var o={ts:Date.now(),ref:ref};
+    // The question text is kept only for people who chose to save history on this device.
+    if(histEn&&msgs.length>=2&&msgs[msgs.length-2].role==='user'){
+      o.q=String(msgs[msgs.length-2].content||'').slice(0,120);
+    }
+    localStorage.setItem(LASTV_KEY,JSON.stringify(o));
+  }catch(e){}
+}
+function readLastVisit(){
+  try{
+    var o=JSON.parse(localStorage.getItem(LASTV_KEY)||'null');
+    if(!o||!o.ts||!o.ref)return null;
+    if(Date.now()-o.ts>60*864e5)return null;
+    return o;
+  }catch(e){return null;}
+}
+function daysSince(ts){
+  var a=new Date(ts);a.setHours(0,0,0,0);
+  var b=new Date();b.setHours(0,0,0,0);
+  return Math.max(0,Math.round((b-a)/864e5));
+}
+function buildContinueCard(){
+  var lv=readLastVisit();
+  if(!lv)return null;
+  var n=daysSince(lv.ts);
+  var when=n===0?T(X_TXT.today):n===1?T(X_TXT.yesterday):n+T(X_TXT.daysAgo);
+  var card=document.createElement('button');card.className='ex-card';card.type='button';
+  var ico=document.createElement('div');ico.className='ex-ico';ico.textContent='🔖';
+  var txt=document.createElement('div');txt.className='ex-txt';
+  var ti=document.createElement('div');ti.className='ex-title';ti.textContent=T(X_TXT.contTitle);
+  var su=document.createElement('div');su.className='ex-sub';
+  su.textContent=(lv.q?'“'+lv.q+'” · ':'')+'Gita '+lv.ref+' · '+when;
+  txt.appendChild(ti);txt.appendChild(su);
+  var go=document.createElement('div');go.className='ex-go';go.textContent='›';
+  card.appendChild(ico);card.appendChild(txt);card.appendChild(go);
+  card.onclick=function(){
+    track('continue_tap');
+    var p=lv.q
+      ?'Let us continue from my earlier question: "'+lv.q+'". Remind me of the Gita teaching you shared (Gita '+lv.ref+') and help me take it one step further today.'
+      :'I would like to continue reflecting on Gita '+lv.ref+'. Remind me of its message and help me apply it today.';
+    sendText(p);
+  };
+  return card;
+}
+
+// ── Verse of the day: card + shareable picture ──────────────────────────────
+function pad2(n){return n<10?'0'+n:''+n;}
+function localDateStr(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function getVotd(){
+  var today=localDateStr();
+  try{
+    var c=JSON.parse(localStorage.getItem(VOTD_KEY)||'null');
+    if(c&&c.d===today&&c.data&&c.data.ref)return Promise.resolve(c.data);
+  }catch(e){}
+  return fetch(W+'votd?d='+today)
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(d){
+      if(!d||!d.ref||!d.headline)return null;
+      try{localStorage.setItem(VOTD_KEY,JSON.stringify({d:today,data:d}));}catch(e){}
+      return d;
+    })
+    .catch(function(){return null;});
+}
+function loadVotd(slot){
+  getVotd().then(function(v){
+    if(!v||!slot.isConnected)return;
+    var card=document.createElement('button');card.className='ex-card';card.type='button';
+    var ico=document.createElement('div');ico.className='ex-ico';ico.textContent='🪔';
+    var txt=document.createElement('div');txt.className='ex-txt';
+    var ti=document.createElement('div');ti.className='ex-title';ti.textContent=T(X_TXT.votdTitle);
+    var su=document.createElement('div');su.className='ex-sub';su.textContent='Gita '+v.ref+' — '+v.headline;
+    txt.appendChild(ti);txt.appendChild(su);
+    var go=document.createElement('div');go.className='ex-go';go.textContent=T(X_TXT.open)+' ›';
+    card.appendChild(ico);card.appendChild(txt);card.appendChild(go);
+    card.onclick=function(){openVotd(v);};
+    slot.appendChild(card);
+  });
+}
+function wrapLines(ctx,text,maxW,maxLines){
+  var words=String(text).split(/\s+/),lines=[],line='';
+  for(var i=0;i<words.length;i++){
+    var test=line?line+' '+words[i]:words[i];
+    if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=words[i];}
+    else line=test;
+  }
+  if(line)lines.push(line);
+  if(maxLines&&lines.length>maxLines){
+    lines=lines.slice(0,maxLines);
+    var last=lines[maxLines-1];
+    while(last.length>1&&ctx.measureText(last+'…').width>maxW)last=last.slice(0,-1);
+    lines[maxLines-1]=last.replace(/[\s,;:.\-]+$/,'')+'…';
+  }
+  return lines;
+}
+function drawVotdCanvas(v){
+  var W2=1080,H2=1350;
+  var c=document.createElement('canvas');c.width=W2;c.height=H2;
+  var x=c.getContext('2d');
+  var g=x.createLinearGradient(0,0,W2,H2);
+  g.addColorStop(0,'#0f0500');g.addColorStop(0.55,'#2a0d02');g.addColorStop(1,'#431407');
+  x.fillStyle=g;x.fillRect(0,0,W2,H2);
+  var rg=x.createRadialGradient(W2/2,260,20,W2/2,260,620);
+  rg.addColorStop(0,'rgba(249,115,22,0.30)');rg.addColorStop(1,'rgba(249,115,22,0)');
+  x.fillStyle=rg;x.fillRect(0,0,W2,H2);
+  x.strokeStyle='rgba(251,191,36,0.35)';x.lineWidth=3;x.strokeRect(36,36,W2-72,H2-72);
+  x.textAlign='center';x.textBaseline='alphabetic';
+  var SERIF='Georgia,"Times New Roman",serif';
+  x.fillStyle='rgba(253,186,116,0.85)';x.font='600 30px '+SERIF;
+  x.fillText('V E R S E   O F   T H E   D A Y',W2/2,150);
+  var dstr=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  x.fillStyle='rgba(253,186,116,0.6)';x.font='28px '+SERIF;
+  x.fillText(dstr,W2/2,196);
+  x.fillStyle='#fbbf24';x.font='bold 92px '+SERIF;
+  x.fillText('Bhagavad Gita '+v.ref,W2/2,340);
+  x.strokeStyle='rgba(251,191,36,0.5)';x.lineWidth=2;
+  x.beginPath();x.moveTo(W2/2-90,382);x.lineTo(W2/2+90,382);x.stroke();
+  var y=470;
+  x.fillStyle='#fde68a';x.font='italic 50px '+SERIF;
+  wrapLines(x,v.headline,W2-220,5).forEach(function(l){x.fillText(l,W2/2,y);y+=66;});
+  y+=34;
+  x.fillStyle='#e5e7eb';x.font='36px '+SERIF;
+  var maxMeaning=Math.max(2,Math.floor((H2-250-y)/52));
+  wrapLines(x,v.meaning,W2-240,maxMeaning).forEach(function(l){x.fillText(l,W2/2,y);y+=52;});
+  x.fillStyle='#f97316';x.font='bold 44px '+SERIF;
+  x.fillText('Ask Keshava',W2/2,H2-132);
+  x.fillStyle='rgba(253,186,116,0.75)';x.font='28px '+SERIF;
+  x.fillText('askkeshava.com  ·  Wisdom of the Bhagavad Gita',W2/2,H2-84);
+  return c;
+}
+var _votdBlob=null,_votdData=null;
+function ensureVotdModal(){
+  var m=document.getElementById('votd-modal');
+  if(m)return m;
+  m=document.createElement('div');m.className='modal';m.id='votd-modal';
+  var box=document.createElement('div');box.className='modal-box';
+  var h=document.createElement('h2');h.textContent='🪔 Verse of the Day';
+  var img=document.createElement('img');img.id='votd-img';img.alt='Verse of the day picture';
+  var row=document.createElement('div');row.className='btn-row';
+  var share=document.createElement('button');share.className='mbtn confirm';share.id='votd-share';share.textContent='Share';
+  var save=document.createElement('button');save.className='mbtn cancel';save.id='votd-save';save.textContent='Save image';
+  row.appendChild(share);row.appendChild(save);
+  var ask=document.createElement('button');ask.id='votd-ask';ask.textContent='Ask Keshava about this verse';
+  var close=document.createElement('button');close.className='mbtn cancel';close.style.cssText='width:100%;margin-top:8px';close.textContent='Close';
+  box.appendChild(h);box.appendChild(img);box.appendChild(row);box.appendChild(ask);box.appendChild(close);
+  m.appendChild(box);document.body.appendChild(m);
+  m.addEventListener('click',function(e){if(e.target===m)closeModal('votd-modal');});
+  close.onclick=function(){closeModal('votd-modal');};
+  share.onclick=shareVotd;
+  save.onclick=saveVotd;
+  ask.onclick=function(){
+    closeModal('votd-modal');
+    if(_votdData)sendText('Explain Gita '+_votdData.ref+' in simple words and tell me how I can live it today.');
+  };
+  return m;
+}
+function openVotd(v){
+  _votdData=v;_votdBlob=null;
+  var m=ensureVotdModal();
+  var img=document.getElementById('votd-img');
+  var canvas=drawVotdCanvas(v);
+  img.src=canvas.toDataURL('image/png');
+  canvas.toBlob(function(b){_votdBlob=b;},'image/png');
+  openModal('votd-modal');
+  track('votd_open');
+}
+function votdFile(){
+  if(!_votdBlob)return null;
+  try{return new File([_votdBlob],'ask-keshava-gita-'+_votdData.ref+'.png',{type:'image/png'});}catch(e){return null;}
+}
+function shareVotd(){
+  if(!_votdData)return;
+  var text='Gita '+_votdData.ref+' — '+_votdData.headline+'\nhttps://askkeshava.com/';
+  var f=votdFile();
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){
+    navigator.share({files:[f],text:text,title:'Verse of the Day'}).then(function(){track('votd_share');}).catch(function(){});
+  }else if(navigator.share){
+    navigator.share({text:text,title:'Verse of the Day',url:'https://askkeshava.com/'}).then(function(){track('votd_share');}).catch(function(){});
+  }else{saveVotd();}
+}
+function saveVotd(){
+  if(!_votdBlob||!_votdData){showToast('One moment…');return;}
+  var url=URL.createObjectURL(_votdBlob);
+  var a=document.createElement('a');a.href=url;a.download='ask-keshava-gita-'+_votdData.ref+'.png';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},4000);
+  track('votd_share');
+  showToast('Image saved');
+}
+
+// ── Follow-up chips under the latest real reply ─────────────────────────────
+function removeFollowUps(){
+  document.querySelectorAll('.fu-chips').forEach(function(e){e.remove();});
+}
+function attachFollowUps(){
+  if(!FLAGS.followup_chips)return;
+  var rows=messagesEl.querySelectorAll('.msg-row.assistant');
+  var last=rows[rows.length-1];
+  if(!last)return;
+  var col=last.querySelector('.msg-col');
+  if(!col)return;
+  var wrap=document.createElement('div');wrap.className='fu-chips';
+  (FU_CHIPS[curLang]||FU_CHIPS.en).forEach(function(label){
+    var b=document.createElement('button');b.className='fu-chip';b.type='button';b.textContent=label;
+    b.onclick=function(){track('chip_tap');removeFollowUps();sendText(label);};
+    wrap.appendChild(b);
+  });
+  col.appendChild(wrap);
+  scrollBottom();
+}
+
+// ── Hooks ───────────────────────────────────────────────────────────────────
+var _origAddMsg3=addMsg;
+addMsg=function(role,content){
+  var real=_realReply&&role==='assistant';
+  _realReply=false;
+  if(role==='user')removeFollowUps();
+  _origAddMsg3(role,content);
+  if(real){recordLastVisit(content);attachFollowUps();}
+};
+// Rebuilding the welcome screen (clear chat, sign out, clear history) wipes the
+// blocks, so draw them again afterwards.
+['clearChatFromMenu','clearHistory','doSignOut','confirmLang','pickOnboardLang'].forEach(function(name){
+  var orig=window[name];
+  if(typeof orig!=='function')return;
+  window[name]=function(){
+    var r=orig.apply(this,arguments);
+    try{renderExtras();}catch(e){}
+    return r;
+  };
+});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)loadFlags(false);});
+renderExtras();
+loadFlags(true);
+
+// ══ What's new: one announcement per feature, shown once ═══════════════════
+// Each entry below is tied to a feature. It appears the first time that feature
+// is visible to a person (for flagged features: once you switch the flag on in
+// admin). They tap "Got it" and it never appears again on this device. "Later"
+// closes it without counting, so it returns next visit.
+// To announce a future feature, add one entry here (and its picture kind).
+var NEWS_SEEN_KEY='ak_news_seen';
+var NEWS_INIT_KEY='ak_news_init';
+var NEWS_SEED_KEY='ak_news_seed';
+var NEWS_UI={
+  badge:{en:'NEW',hi:'नया',te:'కొత్తది',ta:'புதியது'},
+  gotit:{en:'Got it',hi:'समझ गया',te:'అర్థమైంది',ta:'புரிந்தது'},
+  next:{en:'Next',hi:'आगे',te:'తరువాత',ta:'அடுத்து'},
+  later:{en:'Later',hi:'बाद में',te:'తర్వాత',ta:'பின்னர்'},
+  where:{en:'Where to find it',hi:'कहाँ मिलेगा',te:'ఎక్కడ దొరుకుతుంది',ta:'எங்கே கிடைக்கும்'},
+  here:{en:'Here',hi:'यहाँ',te:'ఇక్కడ',ta:'இங்கே'}
+};
+var NEWS=[
+  {id:'continue_chat',flag:'continue_chat',shot:'continue',
+   t:{en:'Pick up where you left off',hi:'जहाँ छोड़ा था वहीं से शुरू करें',te:'ఆపిన చోటి నుండి మొదలుపెట్టండి',ta:'நிறுத்திய இடத்திலிருந்து தொடருங்கள்'},
+   b:{en:'Come back to your last verse in one tap, without having to explain everything again.',hi:'एक टैप में अपने पिछले श्लोक पर लौटिए, सब कुछ फिर से समझाने की ज़रूरत नहीं।',te:'ఒక్క టాప్‌తో మీ చివరి శ్లోకానికి తిరిగి వెళ్ళండి, మళ్ళీ అంతా వివరించాల్సిన అవసరం లేదు.',ta:'ஒரே தொடுதலில் உங்கள் கடைசி ஸ்லோகத்துக்குத் திரும்புங்கள், எல்லாவற்றையும் மீண்டும் விளக்கத் தேவையில்லை.'},
+   w:{en:'Top of the home screen',hi:'होम स्क्रीन के ऊपर',te:'హోమ్ స్క్రీన్ పైభాగంలో',ta:'முகப்புத் திரையின் மேலே'}},
+  {id:'share_card',flag:'share_card',shot:'votd',
+   t:{en:'Verse of the Day, ready to share',hi:'आज का श्लोक, साझा करने के लिए तैयार',te:'ఈ రోజు శ్లోకం, పంచుకోవడానికి సిద్ధం',ta:'இன்றைய ஸ்லோகம், பகிரத் தயார்'},
+   b:{en:'A new Gita verse every day, as a beautiful picture you can send to family and friends on WhatsApp.',hi:'हर दिन गीता का एक नया श्लोक, एक सुंदर चित्र के रूप में, जिसे आप WhatsApp पर परिवार और दोस्तों को भेज सकते हैं।',te:'ప్రతిరోజూ గీత నుండి ఒక కొత్త శ్లోకం, అందమైన చిత్రంగా. WhatsApp లో కుటుంబానికి, స్నేహితులకు పంపవచ్చు.',ta:'தினமும் கீதையிலிருந்து ஒரு புதிய ஸ்லோகம், அழகான படமாக. WhatsApp-இல் குடும்பத்தினருக்கும் நண்பர்களுக்கும் அனுப்பலாம்.'},
+   w:{en:'Home screen, under Today’s Wisdom',hi:'होम स्क्रीन, Today’s Wisdom के नीचे',te:'హోమ్ స్క్రీన్, Today’s Wisdom కింద',ta:'முகப்புத் திரை, Today’s Wisdom-இன் கீழ்'}},
+  {id:'mood_checkin',flag:'mood_checkin',shot:'mood',
+   t:{en:'Mood check-in',hi:'मूड चेक-इन',te:'మూడ్ చెక్-ఇన్',ta:'மனநிலை பரிசோதனை'},
+   b:{en:'Tell Keshava how you feel with one tap and get the verse and a small practice that fits that feeling.',hi:'एक टैप में बताइए कि आप कैसा महसूस कर रहे हैं और उस भावना के लिए सही श्लोक और छोटा अभ्यास पाइए।',te:'ఒక్క టాప్‌తో మీకు ఎలా అనిపిస్తోందో చెప్పండి, ఆ భావనకు తగిన శ్లోకం, చిన్న అభ్యాసం పొందండి.',ta:'ஒரே தொடுதலில் உங்கள் உணர்வைச் சொல்லுங்கள்; அதற்குப் பொருத்தமான ஸ்லோகமும் சிறிய பயிற்சியும் பெறுங்கள்.'},
+   w:{en:'Home screen, “How are you feeling right now?”',hi:'होम स्क्रीन, “अभी आप कैसा महसूस कर रहे हैं?”',te:'హోమ్ స్క్రీన్, “ఇప్పుడు మీకు ఎలా అనిపిస్తోంది?”',ta:'முகப்புத் திரை, “இப்போது எப்படி உணர்கிறீர்கள்?”'}},
+  {id:'followup_chips',flag:'followup_chips',shot:'chips',
+   t:{en:'Quick follow-up questions',hi:'तुरंत अगले सवाल',te:'త్వరిత తదుపరి ప్రశ్నలు',ta:'விரைவான தொடர் கேள்விகள்'},
+   b:{en:'After each answer, tap a suggestion to go deeper: explain it simply, see an example, or learn how to practise it today.',hi:'हर उत्तर के बाद एक सुझाव दबाकर और गहराई में जाइए: सरल समझाइए, उदाहरण देखिए या आज अभ्यास कैसे करें जानिए।',te:'ప్రతి సమాధానం తర్వాత ఒక సూచనను నొక్కి లోతుగా తెలుసుకోండి: సులభంగా వివరణ, ఉదాహరణ, లేదా ఈ రోజు ఎలా ఆచరించాలి.',ta:'ஒவ்வொரு பதிலுக்குப் பிறகும் ஒரு பரிந்துரையைத் தொட்டு ஆழமாக அறியுங்கள்: எளிய விளக்கம், உதாரணம், இன்று எப்படிக் கடைப்பிடிப்பது.'},
+   w:{en:'Right under every answer',hi:'हर उत्तर के ठीक नीचे',te:'ప్రతి సమాధానం కింద',ta:'ஒவ்வொரு பதிலின் கீழும்'}}
+];
+
+function newsSeen(){
+  try{var a=JSON.parse(localStorage.getItem(NEWS_SEEN_KEY)||'[]');return Array.isArray(a)?a:[];}
+  catch(e){return [];}
+}
+function newsMarkSeen(ids){
+  try{
+    var s=newsSeen();
+    ids.forEach(function(id){if(s.indexOf(id)===-1)s.push(id);});
+    localStorage.setItem(NEWS_SEEN_KEY,JSON.stringify(s));
+  }catch(e){}
+}
+function newsVisible(it){return !it.flag||FLAGS[it.flag]===true;}
+function newsPending(){
+  var s=newsSeen();
+  return NEWS.filter(function(it){return newsVisible(it)&&s.indexOf(it.id)===-1;});
+}
+// A brand-new person has nothing "new" yet: whatever is live on their first
+// visit counts as already seen. Only features added after that are announced.
+(function(){
+  try{
+    if(localStorage.getItem(NEWS_INIT_KEY))return;
+    localStorage.setItem(NEWS_INIT_KEY,'1');
+    var isNew=!localStorage.getItem('ak_lang_chosen')&&!localStorage.getItem(LK)&&!localStorage.getItem(JK);
+    if(isNew)localStorage.setItem(NEWS_SEED_KEY,'1');
+  }catch(e){}
+})();
+// Called each time the flag list arrives from the server
+function onFlagsApplied(){
+  try{
+    if(localStorage.getItem(NEWS_SEED_KEY)){
+      newsMarkSeen(NEWS.filter(newsVisible).map(function(it){return it.id;}));
+      localStorage.removeItem(NEWS_SEED_KEY);
+    }
+  }catch(e){}
+  scheduleNews(1500);
+}
+
+// ── Picture: a tiny phone with the new thing outlined and an arrow to it ────
+var SVGNS='http://www.w3.org/2000/svg';
+function se(name,attrs,text,parent){
+  var e=document.createElementNS(SVGNS,name);
+  for(var k in attrs)e.setAttribute(k,attrs[k]);
+  if(text!=null)e.textContent=text;
+  if(parent)parent.appendChild(e);
+  return e;
+}
+function clipText(parent,x,y,w,h,text,attrs){
+  var inner=se('svg',{x:x,y:y,width:w,height:h},null,parent);
+  var a={x:0,y:h-2,'font-family':'Georgia,serif'};
+  for(var k in attrs)a[k]=attrs[k];
+  se('text',a,text,inner);
+}
+function newsShot(kind){
+  var svg=se('svg',{viewBox:'0 0 260 172',role:'img','aria-label':T(NEWS_UI.where)});
+  se('rect',{x:10,y:4,width:160,height:164,rx:14,fill:'#140700',stroke:'rgba(249,115,22,0.5)','stroke-width':1.5},null,svg);
+  se('rect',{x:16,y:12,width:148,height:16,rx:4,fill:'rgba(255,255,255,0.06)'},null,svg);
+  se('circle',{cx:26,cy:20,r:5,fill:'#7c2d12',stroke:'rgba(249,115,22,0.6)','stroke-width':0.8},null,svg);
+  clipText(svg,36,12,100,16,'Ask Keshava',{fill:'#fbbf24','font-size':8,'font-weight':'bold'});
+  var hy,hh,hx=16,hw=148;
+  function line(x,y,w){se('rect',{x:x,y:y,width:w,height:3,rx:1.5,fill:'rgba(229,231,235,0.28)'},null,svg);}
+  if(kind==='chips'){
+    // a short conversation, with the three suggestions highlighted under the answer
+    se('rect',{x:86,y:36,width:72,height:14,rx:6,fill:'#92400e'},null,svg);
+    line(92,41,52);line(92,46,36);
+    se('rect',{x:16,y:56,width:116,height:36,rx:8,fill:'rgba(255,255,255,0.07)',stroke:'rgba(255,255,255,0.1)'},null,svg);
+    line(22,63,98);line(22,70,90);line(22,77,60);line(22,84,70);
+    hy=98;hh=60;hx=14;hw=124;
+    var labels=(FU_CHIPS[curLang]||FU_CHIPS.en);
+    [0,1,2].forEach(function(i){
+      var y=102+i*18;
+      se('rect',{x:20,y:y,width:104+(i%2?-8:6),height:14,rx:7,fill:'rgba(251,191,36,0.1)',stroke:'rgba(251,191,36,0.45)'},null,svg);
+      clipText(svg,26,y,94,14,labels[i],{fill:'#fde68a','font-size':6.5});
+    });
+  }else{
+    se('rect',{x:16,y:34,width:148,height:20,rx:6,fill:'rgba(251,191,36,0.1)',stroke:'rgba(251,191,36,0.35)'},null,svg);
+    se('text',{x:24,y:48,'font-size':9},'🌅',svg);
+    clipText(svg,38,34,120,20,'Today’s Wisdom',{fill:'#fbbf24','font-size':7.5,'font-weight':'bold','dy':-4});
+    hy=60;hx=16;hw=148;
+    if(kind==='mood'){
+      hh=48;
+      se('rect',{x:hx,y:hy,width:hw,height:hh,rx:7,fill:'rgba(249,115,22,0.06)',stroke:'rgba(249,115,22,0.25)'},null,svg);
+      clipText(svg,hx+8,hy+4,hw-16,12,T(X_TXT.moodTitle),{fill:'#fbbf24','font-size':6.5,'font-weight':'bold'});
+      MOODS.forEach(function(m,i){
+        var cx=hx+8+(i%3)*46,cy=hy+20+Math.floor(i/3)*14;
+        se('rect',{x:cx,y:cy,width:42,height:11,rx:5.5,fill:'rgba(249,115,22,0.12)',stroke:'rgba(249,115,22,0.3)'},null,svg);
+        se('text',{x:cx+4,y:cy+8.5,'font-size':7},m.e,svg);
+        se('rect',{x:cx+16,y:cy+4.5,width:20,height:2.5,rx:1.2,fill:'rgba(255,255,255,0.35)'},null,svg);
+      });
+    }else{
+      hh=24;
+      se('rect',{x:hx,y:hy,width:hw,height:hh,rx:7,fill:'rgba(249,115,22,0.07)',stroke:'rgba(249,115,22,0.28)'},null,svg);
+      se('text',{x:hx+8,y:hy+15,'font-size':10},kind==='votd'?'🪔':'🔖',svg);
+      clipText(svg,hx+24,hy+3,hw-60,11,T(kind==='votd'?X_TXT.votdTitle:X_TXT.contTitle),{fill:'#fbbf24','font-size':6.8,'font-weight':'bold'});
+      se('rect',{x:hx+24,y:hy+15,width:60,height:3,rx:1.5,fill:'rgba(253,186,116,0.45)'},null,svg);
+      se('text',{x:hx+hw-14,y:hy+14,'font-size':9,fill:'#fbbf24'},'›',svg);
+    }
+    // the rest of the home screen: suggestion pills
+    var py=hy+hh+8;
+    [0,1].forEach(function(i){
+      se('rect',{x:16,y:py+i*16,width:96-i*14,height:12,rx:6,fill:'rgba(249,115,22,0.08)',stroke:'rgba(249,115,22,0.22)'},null,svg);
+      se('rect',{x:23,y:py+i*16+4.5,width:60-i*14,height:3,rx:1.5,fill:'rgba(255,255,255,0.4)'},null,svg);
+    });
+  }
+  // the highlight, pulsing gently
+  var box=se('rect',{x:hx-2,y:hy-2,width:hw+4,height:hh+4,rx:9,fill:'none',stroke:'#f97316','stroke-width':2},null,svg);
+  se('animate',{attributeName:'stroke-opacity',values:'1;0.3;1',dur:'1.6s',repeatCount:'indefinite'},null,box);
+  // arrow and "Here" label outside the phone
+  var cy=hy+hh/2;
+  se('path',{d:'M206 '+cy+' L'+(hx+hw+8)+' '+cy,stroke:'#f97316','stroke-width':2,'stroke-linecap':'round'},null,svg);
+  se('path',{d:'M'+(hx+hw+8)+' '+cy+' l7 -5 m-7 5 l7 5',stroke:'#f97316','stroke-width':2,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},null,svg);
+  se('rect',{x:204,y:cy-10,width:50,height:20,rx:10,fill:'#f97316'},null,svg);
+  clipText(svg,204,cy-10,50,20,T(NEWS_UI.here),{fill:'#fff','font-size':9,'font-weight':'bold','text-anchor':'middle',x:25,dy:-5.5});
+  return svg;
+}
+
+// ── The announcement itself ─────────────────────────────────────────────────
+var _news={items:[],i:0},_newsT=null,_newsLater=false;
+function ensureNewsModal(){
+  var m=document.getElementById('news-modal');
+  if(m)return m;
+  m=document.createElement('div');m.className='modal';m.id='news-modal';
+  m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+  var box=document.createElement('div');box.className='modal-box';
+  var top=document.createElement('div');top.className='news-top';
+  var badge=document.createElement('span');badge.className='news-badge';badge.id='news-badge';
+  var count=document.createElement('span');count.className='news-count';count.id='news-count';
+  top.appendChild(badge);top.appendChild(count);
+  var title=document.createElement('div');title.className='news-title';title.id='news-title';
+  var shot=document.createElement('div');shot.className='news-shot';shot.id='news-shot';
+  var where=document.createElement('div');where.className='news-where';where.id='news-where';
+  var body=document.createElement('p');body.className='news-body';body.id='news-body';
+  var row=document.createElement('div');row.className='btn-row';
+  var later=document.createElement('button');later.className='mbtn cancel';later.id='news-later';later.type='button';
+  var go=document.createElement('button');go.className='mbtn confirm';go.id='news-go';go.type='button';
+  row.appendChild(later);row.appendChild(go);
+  [top,title,shot,where,body,row].forEach(function(e){box.appendChild(e);});
+  m.appendChild(box);document.body.appendChild(m);
+  later.onclick=newsLaterTap;
+  go.onclick=newsGoTap;
+  m.addEventListener('click',function(e){if(e.target===m)newsLaterTap();});
+  return m;
+}
+function renderNews(){
+  var it=_news.items[_news.i];
+  if(!it)return;
+  var last=_news.i===_news.items.length-1;
+  document.getElementById('news-badge').textContent=T(NEWS_UI.badge);
+  document.getElementById('news-count').textContent=_news.items.length>1?(_news.i+1)+' / '+_news.items.length:'';
+  document.getElementById('news-title').textContent=T(it.t);
+  var shot=document.getElementById('news-shot');
+  shot.textContent='';shot.appendChild(newsShot(it.shot));
+  var wh=document.getElementById('news-where');
+  wh.textContent='';
+  var b=document.createElement('b');b.textContent=T(NEWS_UI.where)+': ';
+  wh.appendChild(b);wh.appendChild(document.createTextNode(T(it.w)));
+  document.getElementById('news-body').textContent=T(it.b);
+  document.getElementById('news-later').textContent=T(NEWS_UI.later);
+  document.getElementById('news-go').textContent=last?T(NEWS_UI.gotit):T(NEWS_UI.next);
+}
+function openNews(items){
+  ensureNewsModal();
+  _news.items=items;_news.i=0;
+  renderNews();
+  openModal('news-modal');
+  track('news_shown');
+}
+function newsGoTap(){
+  if(_news.i<_news.items.length-1){_news.i++;renderNews();return;}
+  newsMarkSeen(_news.items.map(function(it){return it.id;}));
+  closeModal('news-modal');
+  track('news_ack');
+}
+function newsLaterTap(){
+  _newsLater=true;                  // not counted as seen: it returns next visit
+  closeModal('news-modal');
+}
+function newsBlocked(){
+  if(loading||isListening||ttsSpeaking||document.hidden)return true;
+  if(document.querySelector('.modal.show'))return true;
+  var ids=['tips-overlay','lang-onboard','ios-install'];
+  for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&e.classList.contains('show'))return true;}
+  var hs=document.getElementById('hamburger-sheet');
+  if(hs&&hs.classList.contains('open'))return true;
+  return false;
+}
+function maybeShowNews(tries){
+  try{
+    if(_newsLater)return;
+    if(localStorage.getItem(NEWS_SEED_KEY))return;     // first-ever visit: nothing to announce yet
+    var m=document.getElementById('news-modal');
+    if(m&&m.classList.contains('show'))return;
+    var pend=newsPending();
+    if(!pend.length)return;
+    if(newsBlocked()){
+      if(tries<12){clearTimeout(_newsT);_newsT=setTimeout(function(){maybeShowNews(tries+1);},4000);}
+      return;
+    }
+    openNews(pend);
+  }catch(e){}
+}
+function scheduleNews(ms){
+  clearTimeout(_newsT);
+  _newsT=setTimeout(function(){maybeShowNews(0);},ms);
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)scheduleNews(1500);});
+scheduleNews(3500);
 </script>
 </body>
 </html>
