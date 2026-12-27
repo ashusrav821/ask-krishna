@@ -2996,10 +2996,11 @@ function startPeriodicSync(){
   _autoSyncInterval=setInterval(function(){
     if(!currentUser||!navigator.onLine||_syncInProgress)return;
     if(document.hidden)return; // don't sync a backgrounded tab
+    if(syncIsIdle())return;     // nobody has touched the app for 5 minutes
     if(!hasValidSession()){handleSessionExpired();return;}
     // Silent pull — only update if cloud has more messages
     fetch(W+'sync/pull',{method:'POST',headers:getAuthHeaders()})
-    .then(function(r){return r.json();})
+    .then(function(r){if(r.status===401){handleSessionExpired();return {};}return r.json();})
     .then(function(data){
       _lastPullTime=Date.now();
       if(data.token)saveRefreshedToken(data.token);
@@ -3018,28 +3019,49 @@ function stopPeriodicSync(){
   if(_autoSyncInterval){clearInterval(_autoSyncInterval);_autoSyncInterval=null;}
 }
 
-// Pull when app comes back into focus (tab switch / phone unlock)
-document.addEventListener('visibilitychange',function(){
-  if(!document.hidden&&currentUser&&navigator.onLine){
-    // Only pull if last pull was more than 30 seconds ago
-    if(!hasValidSession()){handleSessionExpired();return;}
-    if(Date.now()-_lastPullTime>30000){
-      var sinceMs=Date.now()-_lastPullTime;
-      // Silent pull on focus
-      fetch(W+'sync/pull',{method:'POST',headers:getAuthHeaders()})
-      .then(function(r){return r.json();})
-      .then(function(data){
-        _lastPullTime=Date.now();
-        if(data.history&&data.history.length>msgs.length){
-          var newMsgs=data.history.slice(msgs.length);
-          msgs=data.history;
-          renderSyncedMessages(newMsgs);
-          setSyncStatus('synced','\u2713 '+newMsgs.length+' new message'+(newMsgs.length===1?'':'s')+' synced');
-        }
-      })
-      .catch(function(){});
+// ── Background sync: pause while hidden or idle ─────────────────────────────
+// Each pull is a Worker request (and, before the Worker's KV fix, a KV write).
+// The 2-minute pull now runs only while the app is on screen AND someone has
+// touched it in the last 5 minutes. Screen off / app in background stops the
+// timer; coming back, or touching an idle app, does one pull straight away.
+var SYNC_IDLE_MS=5*60*1000;
+var _lastActivity=Date.now();
+function syncIsIdle(){return Date.now()-_lastActivity>SYNC_IDLE_MS;}
+function silentPull(){
+  if(!currentUser||!navigator.onLine||_syncInProgress)return;
+  if(!hasValidSession()){handleSessionExpired();return;}
+  // Only pull if last pull was more than 30 seconds ago
+  if(Date.now()-_lastPullTime<=30000)return;
+  _lastPullTime=Date.now(); // stops a burst of taps sending several pulls
+  fetch(W+'sync/pull',{method:'POST',headers:getAuthHeaders()})
+  .then(function(r){if(r.status===401){handleSessionExpired();return {};}return r.json();})
+  .then(function(data){
+    _lastPullTime=Date.now();
+    if(data.token)saveRefreshedToken(data.token);
+    if(data.history&&data.history.length>msgs.length){
+      var newMsgs=data.history.slice(msgs.length);
+      msgs=data.history;
+      renderSyncedMessages(newMsgs);
+      setSyncStatus('synced','\u2713 '+newMsgs.length+' new message'+(newMsgs.length===1?'':'s')+' synced');
     }
-  }
+  })
+  .catch(function(){});
+}
+function _noteActivity(){
+  var wasIdle=syncIsIdle();
+  _lastActivity=Date.now();
+  if(wasIdle&&!document.hidden)silentPull();
+}
+['pointerdown','keydown','touchstart','wheel'].forEach(function(ev){
+  window.addEventListener(ev,_noteActivity,{passive:true,capture:true});
+});
+// Screen off / app switched away: stop the timer. Back on screen: one pull, timer restarts.
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){stopPeriodicSync();return;}
+  if(!currentUser)return;
+  _lastActivity=Date.now();
+  startPeriodicSync();
+  silentPull();
 });
 
 // Start/stop periodic sync when user signs in/out
