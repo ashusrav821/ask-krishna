@@ -1,4 +1,4 @@
-var CACHE='askkeshava-v7';
+var CACHE='askkeshava-v8';
 var ASSETS=[
   '/',
   '/index.html',
