@@ -35,7 +35,7 @@ self.addEventListener('activate',function(e){
     }).then(function(){return self.clients.claim()}).then(function(){
       // Notify all open tabs of update
       return self.clients.matchAll({type:'window'}).then(function(clients){
-        clients.forEach(function(c){c.postMessage({type:'APP_UPDATED',version:'v7'});});
+        clients.forEach(function(c){c.postMessage({type:'APP_UPDATED',version:'v8'});});
       });
     })
   );
