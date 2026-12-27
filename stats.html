@@ -23,6 +23,21 @@
     .card{background:linear-gradient(135deg,rgba(249,115,22,0.09),rgba(251,191,36,0.04));border:1px solid rgba(249,115,22,0.2);border-radius:14px;padding:14px}
     .card b{display:block;font-size:26px;color:#fbbf24;margin-bottom:3px;font-family:system-ui,sans-serif}
     .card span{font-size:11px;color:rgba(253,186,116,0.6);text-transform:capitalize}
+
+    .vw{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+    .vbars{display:flex;align-items:flex-end;gap:3px;height:120px;padding:10px 8px 4px;border:1px solid rgba(249,115,22,0.2);border-radius:14px;background:rgba(249,115,22,0.04);overflow-x:auto}
+    .vcol{flex:1 0 14px;min-width:14px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+    .vcol i{display:block;width:100%}
+    .vcol .vn{background:#fbbf24;border-radius:3px 3px 0 0}
+    .vcol .vr{background:#f97316}
+    .vlegend{font-size:11px;color:rgba(253,186,116,0.7);margin:6px 2px 0;display:flex;gap:14px;flex-wrap:wrap}
+    .vlegend em{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;font-style:normal}
+    .vrow{display:flex;align-items:center;gap:10px;font-size:13px;margin:6px 0}
+    .vrow .nm{flex:0 0 150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .vrow .bar{flex:1;height:10px;background:rgba(255,255,255,0.06);border-radius:5px;overflow:hidden}
+    .vrow .bar i{display:block;height:100%;background:linear-gradient(90deg,#f97316,#fbbf24)}
+    .vrow .ct{flex:0 0 44px;text-align:right;font-family:system-ui,sans-serif;color:#fbbf24}
+    .vnote{font-size:12px;color:rgba(253,186,116,0.7);line-height:1.5;padding:10px 12px;border:1px dashed rgba(249,115,22,0.35);border-radius:10px}
     h2.sec-title{font-size:14px;color:#fdba74;margin:18px 0 10px}
     .day{background:rgba(255,255,255,0.03);border:1px solid rgba(249,115,22,0.12);border-radius:12px;padding:12px 14px;margin-bottom:8px}
     .day-date{font-size:13px;color:#fbbf24;margin-bottom:8px;font-weight:bold}
@@ -53,6 +68,8 @@
     <span class="lts" id="lts"></span>
   </div>
   <div id="err"></div>
+  <h2 class="sec-title">Visitors, last 30 days</h2>
+  <div id="vis"><div class="vnote">Loading…</div></div>
   <h2 class="sec-title">All time</h2>
   <div id="totals"></div>
   <h2 class="sec-title">Daily breakdown</h2>
@@ -143,8 +160,52 @@ function loadRfb(){
     });
   }).catch(function(){});
 }
+
+function countryName(code){
+  if(!code||code==='unknown')return '\uD83C\uDF10 Unknown';
+  var flag=code.replace(/./g,function(c){return String.fromCodePoint(127397+c.charCodeAt(0));});
+  var nm=code;try{nm=new Intl.DisplayNames(['en'],{type:'region'}).of(code)||code;}catch(e){}
+  return flag+' '+nm;
+}
+function loadVisitors(){
+  var box=document.getElementById('vis');if(!box)return;
+  fetch(W+'stats/visitors',{headers:{'X-Admin-Key':adminKey}}).then(function(r){return r.ok?r.json():{error:'Server error '+r.status};}).then(function(d){
+    box.innerHTML='';
+    if(d.error){var n=document.createElement('div');n.className='vnote';n.textContent='Visitor stats are not available yet: '+d.error+'. Needs the CF_ACCOUNT_ID and CF_API_TOKEN secrets (or the ANALYTICS_SQL binding), and the "visitors" switch turned on in admin.';box.appendChild(n);return;}
+    var t=d.totals||{users:0,returning:0,newOnly:0},days=d.days||[];
+    var cards=document.createElement('div');cards.className='vw';
+    var avg=days.length?Math.round(days.reduce(function(a,x){return a+x.users;},0)/days.length*10)/10:0;
+    [[t.users,'Unique users'],[t.newOnly,'New users (visited once)'],[t.returning,'Repeat users (came back)'],[avg,'Average users per day']].forEach(function(p){
+      var el=document.createElement('div');el.className='card';var b=document.createElement('b');b.textContent=p[0];var sp=document.createElement('span');sp.textContent=p[1];el.appendChild(b);el.appendChild(sp);cards.appendChild(el);
+    });
+    box.appendChild(cards);
+    if(!days.length){var e=document.createElement('div');e.className='vnote';e.textContent='No visits counted yet. Counting starts once the switch is on and people open the app. Each device counts once a day.';box.appendChild(e);return;}
+    var asc=days.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+    var max=Math.max.apply(null,asc.map(function(x){return x.users;}))||1;
+    var bars=document.createElement('div');bars.className='vbars';
+    asc.forEach(function(x){
+      var col=document.createElement('div');col.className='vcol';col.title=x.date+': '+x.users+' users ('+x.newUsers+' new, '+x.returning+' returning)';
+      var r=document.createElement('i');r.className='vr';r.style.height=(x.returning/max*100)+'%';
+      var n=document.createElement('i');n.className='vn';n.style.height=(x.newUsers/max*100)+'%';
+      col.appendChild(n);col.appendChild(r);bars.appendChild(col);
+    });
+    box.appendChild(bars);
+    var lg=document.createElement('div');lg.className='vlegend';lg.innerHTML='<span><em style="background:#fbbf24"></em>New that day</span><span><em style="background:#f97316"></em>Returning that day</span><span>'+asc[0].date+' to '+asc[asc.length-1].date+' (hover a bar for numbers)</span>';box.appendChild(lg);
+    var h=document.createElement('h2');h.className='sec-title';h.textContent='Where users are from';box.appendChild(h);
+    var cm=Math.max.apply(null,(d.countries||[]).map(function(c){return c.users;}))||1;
+    (d.countries||[]).forEach(function(c){
+      var row=document.createElement('div');row.className='vrow';
+      var nm=document.createElement('span');nm.className='nm';nm.textContent=countryName(c.code);
+      var bar=document.createElement('span');bar.className='bar';var i=document.createElement('i');i.style.width=(c.users/cm*100)+'%';bar.appendChild(i);
+      var ct=document.createElement('span');ct.className='ct';ct.textContent=c.users;
+      row.appendChild(nm);row.appendChild(bar);row.appendChild(ct);box.appendChild(row);
+    });
+    var fn=document.createElement('div');fn.className='vnote';fn.style.marginTop='10px';fn.textContent='A "user" is one browser or phone, counted once a day. Someone using two devices counts twice, and clearing site data makes a returning person look new.';box.appendChild(fn);
+  }).catch(function(e){box.innerHTML='';var n=document.createElement('div');n.className='vnote';n.textContent='Could not load visitor stats: '+e.message;box.appendChild(n);});
+}
 function render(d){
   loadRfb();
+  loadVisitors();
   document.getElementById('lts').textContent='Updated '+new Date().toLocaleTimeString();
   var totals=d.totals||{}, days=d.days||[];
 
