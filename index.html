@@ -408,6 +408,23 @@
     #mood-row{display:flex;flex-wrap:wrap;gap:7px}
     .mood-chip{padding:7px 12px;border-radius:18px;border:1px solid rgba(249,115,22,0.28);background:rgba(249,115,22,0.08);color:#fff;font-size:12.5px;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
     .mood-chip:active{background:rgba(249,115,22,0.25);transform:scale(0.96)}
+
+    .rfb{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#a8a29e}
+    .rfb button.rfb-b{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:inherit;border-radius:14px;padding:4px 10px;font-size:14px;cursor:pointer;font-family:inherit;line-height:1.2;-webkit-tap-highlight-color:transparent}
+    .rfb button.rfb-b:active{transform:scale(0.95)}
+    .rfb-panel{margin-top:8px;padding:11px 12px;border-radius:12px;border:1px solid rgba(251,191,36,0.25);background:rgba(251,191,36,0.06);font-size:13px;color:#e7e5e4}
+    .rfb-panel .rfb-h{font-weight:600;margin-bottom:7px}
+    .rfb-panel label{display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;line-height:1.3}
+    .rfb-panel input[type=radio]{accent-color:#f59e0b;width:16px;height:16px;flex:none}
+    .rfb-panel textarea{width:100%;box-sizing:border-box;margin-top:6px;min-height:60px;max-height:140px;resize:vertical;border-radius:8px;border:1px solid rgba(251,191,36,0.3);background:rgba(0,0,0,0.25);color:inherit;font:inherit;font-size:13px;padding:8px}
+    .rfb-row{display:flex;gap:8px;margin-top:9px}
+    .rfb-row button{border-radius:14px;padding:6px 14px;font-size:13px;font-family:inherit;cursor:pointer;border:1px solid rgba(251,191,36,0.35);background:transparent;color:#fde68a}
+    .rfb-row button.rfb-send{background:#f59e0b;color:#1c1917;border-color:#f59e0b;font-weight:600}
+    .rfb-row button:disabled{opacity:.45;cursor:default}
+    body.light .rfb-panel{color:#292524;background:rgba(251,191,36,0.14)!important}
+    body.light .rfb button.rfb-b{border-color:rgba(0,0,0,0.18)!important;background:rgba(0,0,0,0.04)!important}
+    body.light .rfb-row button{color:#92400e!important}
+    body.light .rfb-row button.rfb-send{color:#1c1917!important}
     .fu-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
     .fu-chip{padding:6px 11px;border-radius:16px;border:1px solid rgba(251,191,36,0.3);background:rgba(251,191,36,0.07);color:#fde68a;font-size:12px;font-family:inherit;cursor:pointer;text-align:left;line-height:1.35;-webkit-tap-highlight-color:transparent}
     .fu-chip:active{background:rgba(251,191,36,0.2);transform:scale(0.97)}
@@ -4031,7 +4048,7 @@ function submitFeedback(){
 // turns it on for all users. Flags are read from GET /flags; the last answer is
 // remembered so the screen does not flicker on the next visit. If anything goes
 // wrong, the flags stay off and the app looks exactly as it did before.
-var FLAG_NAMES=['share_card','followup_chips','continue_chat','mood_checkin'];
+var FLAG_NAMES=['share_card','followup_chips','continue_chat','mood_checkin','reply_feedback'];
 var FLAGS_KEY='ak_flags';
 var LASTV_KEY='ak_last_visit';
 var VOTD_KEY='ak_votd';
@@ -4370,6 +4387,79 @@ addMsg=function(role,content){
   _origAddMsg3(role,content);
   if(real){recordLastVisit(content);attachFollowUps();}
 };
+
+// ══ Thumbs up / down under answers (flag: reply_feedback) ═══════════════════
+var RFB_T={
+  q:{en:'Was this helpful?',hi:'क्या यह उपयोगी था?',te:'ఇది ఉపయోగకరంగా ఉందా?',ta:'இது உதவியாக இருந்ததா?'},
+  thanks:{en:'Thank you \uD83D\uDE4F',hi:'धन्यवाद \uD83D\uDE4F',te:'ధన్యవాదాలు \uD83D\uDE4F',ta:'நன்றி \uD83D\uDE4F'},
+  why:{en:'What went wrong?',hi:'क्या कमी रही?',te:'ఏమి సరిగ్గా లేదు?',ta:'என்ன குறை?'},
+  send:{en:'Send',hi:'भेजें',te:'పంపండి',ta:'அனுப்பு'},
+  skip:{en:'Skip',hi:'छोड़ें',te:'వదిలేయండి',ta:'தவிர்'},
+  ph:{en:'Tell us more (optional)',hi:'थोड़ा और बताइए (वैकल्पिक)',te:'మరికొంత చెప్పండి (ఐచ్ఛికం)',ta:'மேலும் சொல்லுங்கள் (விருப்பம்)'},
+  r:{
+    not_helpful:{en:'It did not help me',hi:'इससे मदद नहीं मिली',te:'ఇది నాకు సహాయపడలేదు',ta:'இது எனக்கு உதவவில்லை'},
+    wrong_verse:{en:'The verse did not fit my question',hi:'श्लोक मेरे सवाल से मेल नहीं खाया',te:'శ్లోకం నా ప్రశ్నకు సరిపోలేదు',ta:'ஸ்லோகம் என் கேள்விக்குப் பொருந்தவில்லை'},
+    too_long:{en:'Too long',hi:'बहुत लंबा',te:'చాలా పొడవు',ta:'மிக நீளம்'},
+    too_short:{en:'Too short or too general',hi:'बहुत छोटा या सामान्य',te:'చాలా చిన్నది లేదా సాధారణం',ta:'மிகச் சிறியது அல்லது பொதுவானது'},
+    didnt_understand:{en:'It did not understand my question',hi:'मेरा सवाल समझा नहीं',te:'నా ప్రశ్న అర్థం చేసుకోలేదు',ta:'என் கேள்வி புரியவில்லை'},
+    other:{en:'Other',hi:'अन्य',te:'ఇతర',ta:'மற்றவை'}
+  }
+};
+var RFB_ORDER=['not_helpful','wrong_verse','too_long','too_short','didnt_understand','other'];
+function rfbT(o){return o[curLang]||o.en;}
+function rfbLastQuestion(){
+  for(var i=msgs.length-1;i>=0;i--){if(msgs[i].role==='user')return String(msgs[i].content||'').slice(0,500);}
+  return '';
+}
+function rfbSend(rating,reason,text,reply){
+  try{
+    fetch(W+'reply-feedback',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({rating:rating,reason:reason||'',text:text||'',q:rfbLastQuestion(),ref:extractRef(reply)||'',lang:curLang}),
+      keepalive:true}).catch(function(){});
+  }catch(e){}
+}
+function removeRfb(){document.querySelectorAll('.rfb,.rfb-panel').forEach(function(e){e.remove();});}
+function attachRfb(reply){
+  if(!FLAGS.reply_feedback)return;
+  var rows=messagesEl.querySelectorAll('.msg-row.assistant');
+  var last=rows[rows.length-1];if(!last)return;
+  var col=last.querySelector('.msg-col');if(!col)return;
+  var bar=document.createElement('div');bar.className='rfb';
+  var lab=document.createElement('span');lab.textContent=rfbT(RFB_T.q);bar.appendChild(lab);
+  function done(){bar.innerHTML='';bar.textContent=rfbT(RFB_T.thanks);}
+  var up=document.createElement('button');up.type='button';up.className='rfb-b';up.textContent='\uD83D\uDC4D';up.setAttribute('aria-label','Helpful');
+  var dn=document.createElement('button');dn.type='button';dn.className='rfb-b';dn.textContent='\uD83D\uDC4E';dn.setAttribute('aria-label','Not helpful');
+  up.onclick=function(){rfbSend('up','','',reply);done();};
+  dn.onclick=function(){
+    bar.style.display='none';
+    var panel=document.createElement('div');panel.className='rfb-panel';
+    var h=document.createElement('div');h.className='rfb-h';h.textContent=rfbT(RFB_T.why);panel.appendChild(h);
+    var chosen='',ta=null;
+    RFB_ORDER.forEach(function(k){
+      var l=document.createElement('label');
+      var r=document.createElement('input');r.type='radio';r.name='rfb-reason';r.value=k;
+      r.onchange=function(){chosen=k;sendBtn.disabled=false;if(ta)ta.style.display=(k==='other')?'block':'none';if(k==='other'&&ta)ta.focus();scrollBottom();};
+      l.appendChild(r);l.appendChild(document.createTextNode(rfbT(RFB_T.r[k])));panel.appendChild(l);
+    });
+    ta=document.createElement('textarea');ta.maxLength=500;ta.placeholder=rfbT(RFB_T.ph);ta.style.display='none';panel.appendChild(ta);
+    var row=document.createElement('div');row.className='rfb-row';
+    var sendBtn=document.createElement('button');sendBtn.type='button';sendBtn.className='rfb-send';sendBtn.textContent=rfbT(RFB_T.send);sendBtn.disabled=true;
+    var skip=document.createElement('button');skip.type='button';skip.textContent=rfbT(RFB_T.skip);
+    sendBtn.onclick=function(){rfbSend('down',chosen,chosen==='other'?ta.value:'',reply);panel.remove();bar.style.display='';done();};
+    skip.onclick=function(){rfbSend('down','not_helpful','',reply);panel.remove();bar.style.display='';done();};
+    row.appendChild(sendBtn);row.appendChild(skip);panel.appendChild(row);
+    col.appendChild(panel);scrollBottom();
+  };
+  bar.appendChild(up);bar.appendChild(dn);
+  col.appendChild(bar);
+}
+var _origAddMsg4=addMsg;
+addMsg=function(role,content){
+  var real=_realReply&&role==='assistant';
+  if(role==='user')removeRfb();
+  _origAddMsg4(role,content);
+  if(real){try{attachRfb(content);}catch(e){}}
+};
 // Rebuilding the welcome screen (clear chat, sign out, clear history) wipes the
 // blocks, so draw them again afterwards.
 ['clearChatFromMenu','clearHistory','doSignOut','confirmLang','pickOnboardLang'].forEach(function(name){
@@ -4418,6 +4508,10 @@ var NEWS=[
   {id:'followup_chips',flag:'followup_chips',shot:'chips',
    t:{en:'Quick follow-up questions',hi:'तुरंत अगले सवाल',te:'త్వరిత తదుపరి ప్రశ్నలు',ta:'விரைவான தொடர் கேள்விகள்'},
    b:{en:'After each answer, tap a suggestion to go deeper: explain it simply, see an example, or learn how to practise it today.',hi:'हर उत्तर के बाद एक सुझाव दबाकर और गहराई में जाइए: सरल समझाइए, उदाहरण देखिए या आज अभ्यास कैसे करें जानिए।',te:'ప్రతి సమాధానం తర్వాత ఒక సూచనను నొక్కి లోతుగా తెలుసుకోండి: సులభంగా వివరణ, ఉదాహరణ, లేదా ఈ రోజు ఎలా ఆచరించాలి.',ta:'ஒவ்வொரு பதிலுக்குப் பிறகும் ஒரு பரிந்துரையைத் தொட்டு ஆழமாக அறியுங்கள்: எளிய விளக்கம், உதாரணம், இன்று எப்படிக் கடைப்பிடிப்பது.'},
+   w:{en:'Right under every answer',hi:'हर उत्तर के ठीक नीचे',te:'ప్రతి సమాధానం కింద',ta:'ஒவ்வொரு பதிலின் கீழும்'}},
+  {id:'reply_feedback',flag:'reply_feedback',shot:'rfb',
+   t:{en:'Tell us if an answer helped',hi:'बताइए कि उत्तर से मदद मिली या नहीं',te:'సమాధానం ఉపయోగపడిందో చెప్పండి',ta:'பதில் உதவியதா என்று சொல்லுங்கள்'},
+   b:{en:'Tap \uD83D\uDC4D or \uD83D\uDC4E under an answer. If it did not help, choose what went wrong so we can make Keshava better.',hi:'उत्तर के नीचे \uD83D\uDC4D या \uD83D\uDC4E दबाइए। मदद न मिली हो तो बताइए क्या कमी रही, ताकि केशव को बेहतर बना सकें।',te:'సమాధానం కింద \uD83D\uDC4D లేదా \uD83D\uDC4E నొక్కండి. ఉపయోగపడకపోతే ఏమి సరిగ్గా లేదో ఎంచుకోండి, తద్వారా కేశవను మెరుగుపరచగలము.',ta:'பதிலின் கீழ் \uD83D\uDC4D அல்லது \uD83D\uDC4E தட்டுங்கள். உதவவில்லை என்றால் என்ன குறை என்று தேர்ந்தெடுங்கள், கேசவாவை மேம்படுத்த உதவும்.'},
    w:{en:'Right under every answer',hi:'हर उत्तर के ठीक नीचे',te:'ప్రతి సమాధానం కింద',ta:'ஒவ்வொரு பதிலின் கீழும்'}}
 ];
 
@@ -4494,6 +4588,16 @@ function newsShot(kind){
       se('rect',{x:20,y:y,width:104+(i%2?-8:6),height:14,rx:7,fill:'rgba(251,191,36,0.1)',stroke:'rgba(251,191,36,0.45)'},null,svg);
       clipText(svg,26,y,94,14,labels[i],{fill:'#fde68a','font-size':6.5});
     });
+  }else if(kind==='rfb'){
+    // a short conversation, with the thumbs row highlighted under the answer
+    se('rect',{x:86,y:36,width:72,height:14,rx:6,fill:'#92400e'},null,svg);
+    line(92,41,52);line(92,46,36);
+    se('rect',{x:16,y:56,width:116,height:44,rx:8,fill:'rgba(255,255,255,0.07)',stroke:'rgba(255,255,255,0.1)'},null,svg);
+    line(22,63,98);line(22,70,90);line(22,77,60);line(22,84,70);
+    hy=108;hh=24;hx=14;hw=124;
+    clipText(svg,22,hy,70,hh,T(RFB_T.q),{fill:'#d6d3d1','font-size':6.5});
+    se('text',{x:96,y:hy+16,'font-size':10},'\uD83D\uDC4D',svg);
+    se('text',{x:114,y:hy+16,'font-size':10},'\uD83D\uDC4E',svg);
   }else{
     se('rect',{x:16,y:34,width:148,height:20,rx:6,fill:'rgba(251,191,36,0.1)',stroke:'rgba(251,191,36,0.35)'},null,svg);
     se('text',{x:24,y:48,'font-size':9},'🌅',svg);
