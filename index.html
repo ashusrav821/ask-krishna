@@ -1024,6 +1024,7 @@ function track(event, extra){
   try{
     var payload={event:event};
     if(extra&&extra.lang)payload.lang=extra.lang;
+    if(extra&&extra.vid){payload.vid=extra.vid;payload.ret=extra.ret===true;}
     if(extra&&typeof extra.ms==='number')payload.ms=extra.ms;
     fetch(W+'stat',{
       method:'POST',
@@ -4048,7 +4049,7 @@ function submitFeedback(){
 // turns it on for all users. Flags are read from GET /flags; the last answer is
 // remembered so the screen does not flicker on the next visit. If anything goes
 // wrong, the flags stay off and the app looks exactly as it did before.
-var FLAG_NAMES=['share_card','followup_chips','continue_chat','mood_checkin','reply_feedback'];
+var FLAG_NAMES=['share_card','followup_chips','continue_chat','mood_checkin','reply_feedback','visitor_stats'];
 var FLAGS_KEY='ak_flags';
 var LASTV_KEY='ak_last_visit';
 var VOTD_KEY='ak_votd';
@@ -4542,7 +4543,26 @@ function newsPending(){
   }catch(e){}
 })();
 // Called each time the flag list arrives from the server
+// ── Anonymous visit count (flag: visitor_stats) ─────────────────────────────
+// One ping per device per day. The id is random, kept only in this browser,
+// and never linked to an account. Clearing site data starts a new id.
+function maybeCountVisit(){
+  try{
+    if(!FLAGS.visitor_stats)return;
+    var today=new Date().toISOString().slice(0,10);
+    if(localStorage.getItem('ak_vday')===today)return;
+    var vid=localStorage.getItem('ak_vid'),returning=false;
+    if(!vid||!/^[a-z0-9]{16,32}$/.test(vid)){
+      var a=new Uint8Array(12);(window.crypto||window.msCrypto).getRandomValues(a);
+      vid=Array.prototype.map.call(a,function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
+      localStorage.setItem('ak_vid',vid);
+    }else{returning=!!localStorage.getItem('ak_vday');}
+    localStorage.setItem('ak_vday',today);
+    track('visit',{vid:vid,ret:returning});
+  }catch(e){}
+}
 function onFlagsApplied(){
+  maybeCountVisit();
   try{
     if(localStorage.getItem(NEWS_SEED_KEY)){
       newsMarkSeen(NEWS.filter(newsVisible).map(function(it){return it.id;}));
