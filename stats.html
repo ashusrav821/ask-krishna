@@ -57,6 +57,8 @@
   <div id="totals"></div>
   <h2 class="sec-title">Daily breakdown</h2>
   <div id="days"></div>
+  <h2 class="sec-title">Typed feedback on answers (thumbs down, Other)</h2>
+  <div id="rfb-list" style="font-size:13px;line-height:1.5"></div>
   <div id="empty" style="display:none">No data yet — stats appear once people start using the app.</div>
 </div>
 
@@ -69,13 +71,22 @@ var LABELS={
   question:'Questions asked', wisdom:"Today's Wisdom", signup:'Signups', signin:'Signins',
   install:'Install prompts', tts:'Voice replies', voice_input:'Voice input',
   bookmark:'Bookmarks', share:'Shares', sync:'Syncs',
-  voice_ttfa:'Voice replies timed', voice_stt_error:'Mic errors', voice_stt_empty:'Mic heard nothing', tts_fallback:'Voice fell back to phone voice', votd_open:'Verse card opened', votd_share:'Verse card shared', chip_tap:'Follow-up chip taps', continue_tap:'Continue-where-you-left-off taps', mood_pick:'Mood check-ins', news_shown:'What\'s-new alerts shown', news_ack:'What\'s-new alerts acknowledged',
+  voice_ttfa:'Voice replies timed', voice_stt_error:'Mic errors', voice_stt_empty:'Mic heard nothing', tts_fallback:'Voice fell back to phone voice', votd_open:'Verse card opened', votd_share:'Verse card shared', chip_tap:'Follow-up chip taps', continue_tap:'Continue-where-you-left-off taps', mood_pick:'Mood check-ins', news_shown:'What\'s-new alerts shown', news_ack:'What\'s-new alerts acknowledged', fb_up:'Thumbs up', fb_down:'Thumbs down',
   reset_requested:'Password resets requested', reset_sent:'Reset emails accepted', reset_failed:'Reset emails FAILED', reset_no_account:'Resets for unknown email',
   cache_hit:'Prompt cache hits', cache_write:'Prompt cache writes', cache_none:'Not cached',
   voice_ttfa_lt1s:'Voice <1s', voice_ttfa_1to2s:'Voice 1-2s', voice_ttfa_2to3s:'Voice 2-3s', voice_ttfa_3to5s:'Voice 3-5s', voice_ttfa_gt5s:'Voice >5s',
   'lang:en':'English', 'lang:te':'Telugu', 'lang:ta':'Tamil', 'lang:hi':'Hindi'
 };
-function label(k){return LABELS[k]||k;}
+var TOPIC_NAMES={work_career:'Work & career',family_relations:'Family & relationships',anxiety_stress:'Anxiety & stress',anger_ego:'Anger & ego',grief_loss:'Grief & loss',purpose_choices:'Purpose & choices',duty_dharma:'Duty & dharma',spiritual:'Spiritual questions',practice:'Meditation & practice',gita_text:'About the Gita itself',money_health:'Money & health',study:'Study & exams',other:'Other topics'};
+var REASON_NAMES={not_helpful:'It did not help',wrong_verse:'Verse did not fit',too_long:'Too long',too_short:'Too short or general',didnt_understand:'Did not understand the question',other:'Other (typed)'};
+function label(k){
+  if(LABELS[k])return LABELS[k];
+  var m;
+  if((m=/^topic:(.+)$/.exec(k)))return 'Topic: '+(TOPIC_NAMES[m[1]]||m[1]);
+  if((m=/^fb_(up|down):topic:(.+)$/.exec(k)))return (m[1]==='up'?'\uD83D\uDC4D ':'\uD83D\uDC4E ')+(TOPIC_NAMES[m[2]]||m[2]);
+  if((m=/^fb_down:reason:(.+)$/.exec(k)))return '\uD83D\uDC4E Reason: '+(REASON_NAMES[m[1]]||m[1]);
+  return k;
+}
 
 function unlock(){
   var k=document.getElementById('akey').value.trim();
@@ -118,7 +129,22 @@ function load(){
 }
 function showErr(m){var e=document.getElementById('err');e.textContent=m;e.style.display='block';}
 
+function loadRfb(){
+  var box=document.getElementById('rfb-list');if(!box)return;
+  fetch(W+'reply-feedback/list',{headers:{'X-Admin-Key':adminKey}}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+    box.innerHTML='';
+    if(!d||!d.items||!d.items.length){box.textContent='Nothing typed yet.';return;}
+    d.items.forEach(function(it){
+      var row=document.createElement('div');row.style.cssText='padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08)';
+      var meta=document.createElement('div');meta.style.opacity='.6';meta.style.fontSize='11px';
+      meta.textContent=new Date(it.ts).toLocaleString()+' · '+(TOPIC_NAMES[it.topic]||it.topic)+(it.ref?' · verse '+it.ref:'')+' · '+it.lang;
+      var tx=document.createElement('div');tx.textContent=it.text;
+      row.appendChild(meta);row.appendChild(tx);box.appendChild(row);
+    });
+  }).catch(function(){});
+}
 function render(d){
+  loadRfb();
   document.getElementById('lts').textContent='Updated '+new Date().toLocaleTimeString();
   var totals=d.totals||{}, days=d.days||[];
 
